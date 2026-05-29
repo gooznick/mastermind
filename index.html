@@ -8,7 +8,25 @@
 </head>
 <body>
 
-  <header>בול פגיעה</header>
+  <header>
+    <span>בול פגיעה</span>
+    <button id="settings-toggle" title="הגדרות">⚙️</button>
+  </header>
+
+  <div id="config-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 class="modal-title">הגדרות משחק</h2>
+      <div class="setting">
+        <span class="setting-label">מיקומים:</span>
+        <div class="setting-btns" id="setting-length"></div>
+      </div>
+      <div class="setting">
+        <span class="setting-label">צבעים:</span>
+        <div class="setting-btns" id="setting-colors"></div>
+      </div>
+      <button id="modal-start" class="modal-start-btn">התחל משחק</button>
+    </div>
+  </div>
 
   <div class="game-board">
 

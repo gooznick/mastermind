@@ -10,12 +10,107 @@ body {
 }
 
 header {
-  text-align: center;
-  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
   background: #0f3460;
   letter-spacing: 2px;
   font-size: 1.3rem;
+  position: relative;
 }
+
+#settings-toggle {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+  padding: 2px 4px;
+  line-height: 1;
+}
+#settings-toggle:hover { opacity: 1; }
+
+/* ── Config modal ────────────────────────────────── */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: #16213e;
+  border: 1px solid #446;
+  border-radius: 12px;
+  padding: 2rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 260px;
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  color: #eee;
+  letter-spacing: 1px;
+}
+
+.modal-start-btn {
+  margin-top: 0.5rem;
+  background: #e94560;
+  color: #fff;
+  border: none;
+  padding: 10px 36px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.15s;
+}
+.modal-start-btn:hover { background: #c73652; }
+
+/* ── Settings row (inside modal) ─────────────────── */
+
+.settings-row {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.setting-label { font-size: 0.8rem; color: #aaa; }
+
+.setting-btns { display: flex; gap: 4px; }
+
+.setting-btn {
+  width: 32px;
+  height: 28px;
+  border-radius: 5px;
+  background: #2a2a4a;
+  border: 1px solid #446;
+  color: #eee;
+  font-size: 0.85rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.1s;
+}
+.setting-btn:hover  { background: #3a3a6a; }
+.setting-btn.active { background: #e94560; border-color: #e94560; }
 
 /* ── Two-column board ─────────────────────────────── */
 

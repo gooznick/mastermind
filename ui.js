@@ -2,20 +2,27 @@ import { score, allCodes, generateSecret, filterCandidates } from './game.js';
 import { pickGuess } from './solver.js';
 import { createCheatGame } from './cheat.js';
 
-/** @type {number} Number of peg positions */
-const LENGTH = 4;
+/** All available colors (supports up to 8). */
+const ALL_COLORS      = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e8c'];
+const ALL_COLOR_NAMES = ['אדום','כתום','צהוב','ירוק','כחול','סגול','טורקיז','ורוד'];
 
-/** @type {Array<number>} Alphabet of color indices */
-const ALPHABET = [0, 1, 2, 3, 4, 5];
+/**
+ * @typedef {Object} Config
+ * @property {number} length    - Number of peg positions.
+ * @property {number} numColors - Number of colors in the palette (≥ length).
+ */
 
-/** @type {string[]} CSS color values, indexed by alphabet value */
-const COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'];
+/** @type {Config} Active game configuration. */
+const config = { length: 4, numColors: 6 };
 
-/** @type {string[]} Human-readable color names, indexed by alphabet value */
-const COLOR_NAMES = ['אדום', 'כתום', 'צהוב', 'ירוק', 'כחול', 'סגול'];
+/**
+ * Returns the current alphabet (color indices) based on config.
+ * @returns {number[]}
+ */
+function alphabet() { return Array.from({ length: config.numColors }, (_, i) => i); }
 
-/** @type {import('./game.js').Code[]} All valid codes for the default config */
-const ALL = allCodes(LENGTH, ALPHABET);
+/** Computed once when the config modal is confirmed. */
+let ALL = [];
 
 // ── Game state ──────────────────────────────────────────────────────────────
 
@@ -41,16 +48,16 @@ const ALL = allCodes(LENGTH, ALPHABET);
 
 /** @type {GameState} */
 const state = {
-    computerCandidates: [...ALL],
+    computerCandidates: [],
     computerGuess:      null,
     computerHistory:    [],
     computerDone:       false,
 
-    computerSecret:     generateSecret(LENGTH, ALPHABET),
-    selectedBulls:      0,                        // current feedback selection for computer's guess
+    computerSecret:     [],
+    selectedBulls:      0,
     selectedCows:       0,
-    humanGuess:         Array(LENGTH).fill(null), // sparse: null = empty slot
-    targetSlot:         0,                        // slot index that the next palette click fills
+    humanGuess:         [],
+    targetSlot:         0,
     humanHistory:       [],
     humanDone:          false,
 
@@ -59,9 +66,9 @@ const state = {
 
 // ── Bootstrap ───────────────────────────────────────────────────────────────
 
-state.computerGuess = pickGuess(state.computerCandidates, ALL);
-render();
 bindEvents();
+renderSettings();
+openModal();
 
 // ── Rendering ───────────────────────────────────────────────────────────────
 
@@ -95,7 +102,7 @@ function makePeg(colorIndex) {
     const el = document.createElement('div');
     el.className = 'peg';
     if (colorIndex !== null && colorIndex !== undefined) {
-        el.style.background = COLORS[colorIndex];
+        el.style.background = ALL_COLORS[colorIndex];
     } else {
         el.classList.add('empty');
     }
@@ -112,7 +119,7 @@ function makePeg(colorIndex) {
 function makeFeedbackDots(bulls, cows) {
     const el = document.createElement('div');
     el.className = 'feedback';
-    for (let i = 0; i < LENGTH; i++) {
+    for (let i = 0; i < config.length; i++) {
         const dot = document.createElement('div');
         dot.className = 'fb-dot ' + (i < bulls ? 'fb-bull' : i < bulls + cows ? 'fb-cow' : 'fb-miss');
         el.appendChild(dot);
@@ -197,11 +204,11 @@ function renderHumanColumn() {
 
     // Color palette
     const palette = el('div', 'palette');
-    ALPHABET.forEach(i => {
+    alphabet().forEach(i => {
         const peg = document.createElement('div');
         peg.className = 'palette-peg';
-        peg.style.background = COLORS[i];
-        peg.title = COLOR_NAMES[i];
+        peg.style.background = ALL_COLORS[i];
+        peg.title = ALL_COLOR_NAMES[i];
         peg.dataset.color = i;
         if (state.humanGuess.includes(i)) peg.classList.add('used'); // null entries never match a color index
         peg.addEventListener('click', () => onPaletteClick(i));
@@ -210,11 +217,11 @@ function renderHumanColumn() {
 
     // Filled slots
     const slots = el('div', 'guess-slots');
-    for (let i = 0; i < LENGTH; i++) {
+    for (let i = 0; i < config.length; i++) {
         const slot = document.createElement('div');
         slot.className = 'guess-slot';
         if (state.humanGuess[i] !== null) {
-            slot.style.background = COLORS[state.humanGuess[i]];
+            slot.style.background = ALL_COLORS[state.humanGuess[i]];
             slot.classList.add('filled');
         }
         if (i === state.targetSlot) slot.classList.add('targeted');
@@ -266,7 +273,7 @@ function onSlotClick(slotIndex) {
  * @returns {number|null}
  */
 function nextEmptySlot(from) {
-    for (let i = from; i < LENGTH; i++) {
+    for (let i = from; i < config.length; i++) {
         if (state.humanGuess[i] === null) return i;
     }
     return null;
@@ -287,14 +294,14 @@ function onSubmitTurn() {
         const remaining = filterCandidates(
             state.computerCandidates, state.computerGuess, { bulls, cows }
         );
-        if (remaining.length === 0 && bulls !== LENGTH) {
+        if (remaining.length === 0 && bulls !== config.length) {
             alert('משוב לא חוקי. נסה שנית.');
             return;
         }
     }
 
     if (humanActive && state.humanGuess.includes(null)) {
-        alert(`יש לבחור בדיוק ${LENGTH} צבעים לפני השליחה.`);
+        alert(`יש לבחור בדיוק ${config.length} צבעים לפני השליחה.`);
         return;
     }
 
@@ -304,7 +311,7 @@ function onSubmitTurn() {
         state.selectedBulls = 0;
         state.selectedCows  = 0;
 
-        if (bulls === LENGTH) {
+        if (bulls === config.length) {
             state.computerDone = true;
         } else {
             state.computerCandidates = filterCandidates(
@@ -319,34 +326,89 @@ function onSubmitTurn() {
             ? state.cheatGame.respond(state.humanGuess)
             : score(state.computerSecret, state.humanGuess);
         state.humanHistory.push({ guess: [...state.humanGuess], bulls: s.bulls, cows: s.cows });
-        state.humanGuess  = Array(LENGTH).fill(null);
+        state.humanGuess  = Array(config.length).fill(null);
         state.targetSlot  = 0;
-        if (s.bulls === LENGTH) state.humanDone = true;
+        if (s.bulls === config.length) state.humanDone = true;
     }
 
     render();
+    document.getElementById('settings-toggle').style.display = 'none';
+}
+
+/**
+ * Renders the config buttons inside the modal. Selecting a value updates
+ * `config` immediately but does NOT start the game or compute allCodes().
+ * The heavy computation happens only when the modal's start button is clicked.
+ */
+function renderSettings() {
+    const LENGTH_OPTIONS = [3, 4, 5, 6];
+    const COLOR_OPTIONS  = [4, 5, 6, 7, 8];
+
+    function makeSettingBtns(containerId, options, current, onChange) {
+        const wrap = document.getElementById(containerId);
+        wrap.innerHTML = '';
+        options.forEach(v => {
+            const btn = el('button', 'setting-btn' + (v === current ? ' active' : ''), String(v));
+            btn.addEventListener('click', () => { onChange(v); renderSettings(); });
+            wrap.appendChild(btn);
+        });
+    }
+
+    makeSettingBtns('setting-length', LENGTH_OPTIONS, config.length, v => {
+        config.length = v;
+        if (config.numColors < v) config.numColors = v;
+    });
+
+    makeSettingBtns('setting-colors', COLOR_OPTIONS, config.numColors, v => {
+        config.numColors = v;
+        if (config.length > v) config.length = v;
+    });
+}
+
+/** Opens the config modal and refreshes its buttons. */
+function openModal() {
+    renderSettings();
+    document.getElementById('config-modal').classList.add('open');
+}
+
+/** Closes the config modal. */
+function closeModal() {
+    document.getElementById('config-modal').classList.remove('open');
+}
+
+/**
+ * Called when the modal's start button is clicked: computes the full code
+ * space for the chosen config (the only place allCodes() is invoked), then
+ * starts a fresh game.
+ */
+function onModalStart() {
+    ALL = allCodes(config.length, alphabet());
+    closeModal();
+    startGame();
 }
 
 /** Resets all game state and re-renders for a fresh game. */
-function newGame() {
+function startGame() {
     state.computerCandidates = [...ALL];
     state.computerGuess      = null;
     state.computerHistory    = [];
     state.computerDone       = false;
 
-    state.computerSecret  = generateSecret(LENGTH, ALPHABET);
+    state.computerSecret  = generateSecret(config.length, alphabet());
     state.selectedBulls   = 0;
     state.selectedCows    = 0;
-    state.humanGuess      = Array(LENGTH).fill(null);
+    state.humanGuess      = Array(config.length).fill(null);
     state.targetSlot      = 0;
     state.humanHistory    = [];
     state.humanDone       = false;
     state.cheatGame       = null;
 
-    // Reset easter egg button appearance.
     const egg = document.getElementById('cheat-btn');
     egg.classList.remove('activated');
     egg.title = 'מצב מיוחד';
+
+    // ⚙️ is visible at game start; hidden after first submit.
+    document.getElementById('settings-toggle').style.display = '';
 
     state.computerGuess = pickGuess(state.computerCandidates, ALL);
     render();
@@ -355,7 +417,9 @@ function newGame() {
 /** Wires up all static event listeners. */
 function bindEvents() {
     document.getElementById('submit-turn').addEventListener('click', onSubmitTurn);
-    document.getElementById('new-game').addEventListener('click', newGame);
+    document.getElementById('new-game').addEventListener('click', openModal);
+    document.getElementById('settings-toggle').addEventListener('click', openModal);
+    document.getElementById('modal-start').addEventListener('click', onModalStart);
 
     document.getElementById('cheat-btn').addEventListener('click', () => {
         const btn = document.getElementById('cheat-btn');
@@ -416,8 +480,8 @@ function makeScoreSelector(type, label, current) {
     const down = el('button', 'stepper-btn stepper-down', '▼');
 
     up.addEventListener('click', () => {
-        if (type === 'bulls') state.selectedBulls = Math.min(LENGTH, state.selectedBulls + 1);
-        else                  state.selectedCows  = Math.min(LENGTH, state.selectedCows  + 1);
+        if (type === 'bulls') state.selectedBulls = Math.min(config.length, state.selectedBulls + 1);
+        else                  state.selectedCows  = Math.min(config.length, state.selectedCows  + 1);
         renderComputerColumn();
     });
 
@@ -456,8 +520,8 @@ function makeBanner(text, type) {
  * @returns {boolean}
  */
 function validateScore(bulls, cows) {
-    if (bulls + cows > LENGTH) {
-        alert(`סך בול + פגיעה לא יכול לעלות על ${LENGTH}.`);
+    if (bulls + cows > config.length) {
+        alert(`סך בול + פגיעה לא יכול לעלות על ${config.length}.`);
         return false;
     }
     return true;

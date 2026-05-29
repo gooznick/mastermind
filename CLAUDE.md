@@ -57,7 +57,6 @@ Two modes, both must be supported:
 
 ### Phase 5 — Configurable & Visual
 - Allow player to configure: number of positions, number of colors/values
-- Swap digit display for colored circles
 - Eventually: configurable icons/themes
 
 **Phase 5 Tests:** `allCodes()` produces the correct count for non-default configurations, solver solves games of different sizes, and the UI resets cleanly when configuration changes.
