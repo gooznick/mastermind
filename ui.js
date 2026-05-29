@@ -234,11 +234,29 @@ function onSlotClick(slotIndex) {
 
 /** Processes one full turn: validates inputs, updates state, re-renders. */
 function onSubmitTurn() {
+    // Validate both sides before modifying any state.
+    let bulls, cows;
     if (!state.computerDone) {
-        const bulls = inputInt('input-bulls');
-        const cows  = inputInt('input-cows');
+        bulls = inputInt('input-bulls');
+        cows  = inputInt('input-cows');
         if (!validateScore(bulls, cows)) return;
 
+        const remaining = filterCandidates(
+            state.computerCandidates, state.computerGuess, { bulls, cows }
+        );
+        if (remaining.length === 0 && bulls !== LENGTH) {
+            alert('משוב לא חוקי. נסה שנית.');
+            return;
+        }
+    }
+
+    if (!state.humanDone && state.humanGuess.length !== LENGTH) {
+        alert(`יש לבחור בדיוק ${LENGTH} צבעים לפני השליחה.`);
+        return;
+    }
+
+    // Both sides valid — now update state.
+    if (!state.computerDone) {
         state.computerHistory.push({ guess: state.computerGuess, bulls, cows });
 
         if (bulls === LENGTH) {
@@ -252,10 +270,6 @@ function onSubmitTurn() {
     }
 
     if (!state.humanDone) {
-        if (state.humanGuess.length !== LENGTH) {
-            alert(`יש לבחור בדיוק ${LENGTH} צבעים לפני השליחה.`);
-            return;
-        }
         const s = score(state.computerSecret, state.humanGuess);
         state.humanHistory.push({ guess: [...state.humanGuess], bulls: s.bulls, cows: s.cows });
         state.humanGuess = [];
@@ -301,7 +315,7 @@ function el(tag, className, text) {
  * @param {string} label - Display label text.
  * @returns {HTMLElement}
  */
-function makeScoreField(name, id, label) {
+function makeScoreField(_name, id, label) {
     const field = el('div', 'score-field');
     const lbl   = el('label', '', label);
     const input = document.createElement('input');
