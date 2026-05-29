@@ -304,6 +304,7 @@ function bindEvents() {
     document.getElementById('submit-turn').addEventListener('click', onSubmitTurn);
 
     document.getElementById('cheat-btn').addEventListener('click', () => {
+        const btn = document.getElementById('cheat-btn');
         if (state.cheatGame || state.humanDone) return;
 
         // Build the cheat game from codes still consistent with all prior human turns.
@@ -313,10 +314,8 @@ function bindEvents() {
         }
         state.cheatGame = createCheatGame(remaining);
 
-        const btn = document.getElementById('cheat-btn');
-        btn.disabled = true;
-        btn.title    = '';
-        btn.textContent = '😈';
+        btn.classList.add('activated');
+        btn.title = '';
     });
 
     document.querySelectorAll('.toggle-btn').forEach(btn => {

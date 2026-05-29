@@ -72,8 +72,8 @@ header {
   padding: 0 2px;
   line-height: 1;
 }
-#cheat-btn:hover:not(:disabled) { opacity: 1; }
-#cheat-btn:disabled { cursor: default; opacity: 1; }
+#cheat-btn:hover { opacity: 1; }
+#cheat-btn.activated { opacity: 1; cursor: default; pointer-events: none; }
 
 .col-body { padding: 0.75rem; flex: 1; overflow-y: auto; }
 .column.collapsed .col-body { display: none; }
