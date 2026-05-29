@@ -59,11 +59,22 @@ bindEvents();
 // ── Rendering ───────────────────────────────────────────────────────────────
 
 /** Rebuilds the entire UI from state. */
+/**
+ * Returns true if the given column element is currently collapsed (hidden).
+ * @param {string} colId - Element id of the column.
+ * @returns {boolean}
+ */
+function isHidden(colId) {
+    return document.getElementById(colId).classList.contains('collapsed');
+}
+
 function render() {
     renderComputerColumn();
     renderHumanColumn();
-    document.getElementById('submit-turn').disabled =
-        state.computerDone && state.humanDone;
+    const allInactive =
+        (state.computerDone || isHidden('col-computer')) &&
+        (state.humanDone    || isHidden('col-human'));
+    document.getElementById('submit-turn').disabled = allInactive;
     document.getElementById('submit-turn').textContent =
         state.computerDone && state.humanDone ? 'המשחק נגמר' : 'שלח תור';
 }
@@ -234,9 +245,12 @@ function onSlotClick(slotIndex) {
 
 /** Processes one full turn: validates inputs, updates state, re-renders. */
 function onSubmitTurn() {
-    // Validate both sides before modifying any state.
+    const computerActive = !state.computerDone && !isHidden('col-computer');
+    const humanActive    = !state.humanDone    && !isHidden('col-human');
+
+    // Validate all active sides before modifying any state.
     let bulls, cows;
-    if (!state.computerDone) {
+    if (computerActive) {
         bulls = inputInt('input-bulls');
         cows  = inputInt('input-cows');
         if (!validateScore(bulls, cows)) return;
@@ -250,13 +264,13 @@ function onSubmitTurn() {
         }
     }
 
-    if (!state.humanDone && state.humanGuess.length !== LENGTH) {
+    if (humanActive && state.humanGuess.length !== LENGTH) {
         alert(`יש לבחור בדיוק ${LENGTH} צבעים לפני השליחה.`);
         return;
     }
 
-    // Both sides valid — now update state.
-    if (!state.computerDone) {
+    // All active sides valid — now update state.
+    if (computerActive) {
         state.computerHistory.push({ guess: state.computerGuess, bulls, cows });
 
         if (bulls === LENGTH) {
@@ -269,7 +283,7 @@ function onSubmitTurn() {
         }
     }
 
-    if (!state.humanDone) {
+    if (humanActive) {
         const s = score(state.computerSecret, state.humanGuess);
         state.humanHistory.push({ guess: [...state.humanGuess], bulls: s.bulls, cows: s.cows });
         state.humanGuess = [];
@@ -288,6 +302,7 @@ function bindEvents() {
             const col = document.getElementById(btn.dataset.target);
             col.classList.toggle('collapsed');
             btn.textContent = col.classList.contains('collapsed') ? 'הצג' : 'הסתר';
+            render();
         });
     });
 }
