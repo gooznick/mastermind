@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>בול פגיעה</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>בול פגיעה</header>
+
+  <div class="game-board">
+
+    <div class="column" id="col-computer">
+      <div class="col-header">
+        <h2>המחשב מנחש את הסוד שלך</h2>
+        <button class="toggle-btn" data-target="col-computer">הסתר</button>
+      </div>
+      <div class="col-body">
+        <div class="history" id="computer-history"></div>
+        <div class="input-area" id="computer-input"></div>
+      </div>
+    </div>
+
+    <div class="column" id="col-human">
+      <div class="col-header">
+        <h2>אתה מנחש את הסוד של המחשב</h2>
+        <button class="toggle-btn" data-target="col-human">הסתר</button>
+      </div>
+      <div class="col-body">
+        <div class="history" id="human-history"></div>
+        <div class="input-area" id="human-input"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="submit-row">
+    <button id="submit-turn">שלח תור</button>
+  </div>
+
+  <script type="module" src="ui.js"></script>
+</body>
+</html>

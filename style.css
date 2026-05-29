@@ -1,0 +1,233 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  padding: 1rem;
+  background: #0f3460;
+  letter-spacing: 2px;
+  font-size: 1.3rem;
+}
+
+/* ── Two-column board ─────────────────────────────── */
+
+.game-board {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  flex: 1;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.column {
+  flex: 1;
+  background: #16213e;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  background: #0f3460;
+}
+
+.col-header h2 { font-size: 0.95rem; font-weight: 600; }
+
+.toggle-btn {
+  background: transparent;
+  border: 1px solid #aaa;
+  color: #aaa;
+  border-radius: 4px;
+  padding: 2px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: color 0.15s, border-color 0.15s;
+}
+.toggle-btn:hover { color: #fff; border-color: #fff; }
+
+.col-body { padding: 0.75rem; flex: 1; overflow-y: auto; }
+.column.collapsed .col-body { display: none; }
+
+/* ── History rows ─────────────────────────────────── */
+
+.history { display: flex; flex-direction: column; gap: 6px; margin-bottom: 0.75rem; }
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  background: #0f3460;
+  border-radius: 6px;
+}
+
+.turn-num { font-size: 0.7rem; color: #888; width: 1.4rem; flex-shrink: 0; }
+
+/* ── Color pegs ───────────────────────────────────── */
+
+.pegs { display: flex; gap: 5px; }
+
+.peg {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  flex-shrink: 0;
+}
+
+.peg.empty { background: #2a2a4a; border-style: dashed; }
+
+/* ── Feedback dots ────────────────────────────────── */
+
+.feedback {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.fb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.fb-bull { background: #eee; }
+.fb-cow  { background: #111; border: 2px solid #eee; }
+.fb-miss { background: transparent; border: 2px solid #444; }
+
+/* ── Input area ───────────────────────────────────── */
+
+.input-area {
+  background: #0a2040;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.input-label {
+  font-size: 0.72rem;
+  color: #9aa;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Computer guess display (read-only pegs) */
+.computer-guess-pegs { display: flex; gap: 5px; margin-bottom: 0.6rem; }
+
+/* Bulls/cows number inputs */
+.score-inputs {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.score-field { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; }
+
+.score-field input[type=number] {
+  width: 50px;
+  padding: 4px 6px;
+  background: #1a1a2e;
+  color: #eee;
+  border: 1px solid #446;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Color palette */
+.palette {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.palette-peg {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: border-color 0.1s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.palette-peg:hover         { border-color: white; transform: scale(1.1); }
+.palette-peg.selected      { border-color: white; }
+.palette-peg.used          { opacity: 0.35; cursor: not-allowed; }
+
+/* Guess slots */
+.guess-slots { display: flex; gap: 5px; }
+
+.guess-slot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2a2a4a;
+  border: 2px dashed #446;
+  cursor: pointer;
+  transition: opacity 0.1s;
+}
+
+.guess-slot.filled { border-style: solid; border-color: rgba(255,255,255,0.2); }
+.guess-slot.filled:hover { opacity: 0.75; }
+
+/* ── Submit row ───────────────────────────────────── */
+
+.submit-row {
+  text-align: center;
+  padding: 0.85rem;
+}
+
+#submit-turn {
+  background: #e94560;
+  color: #fff;
+  border: none;
+  padding: 10px 40px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.15s;
+}
+
+#submit-turn:hover    { background: #c73652; }
+#submit-turn:disabled { background: #555; cursor: not-allowed; }
+
+/* ── Banners ──────────────────────────────────────── */
+
+.banner {
+  text-align: center;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.banner.win  { background: #27ae60; color: #fff; }
+.banner.lose { background: #c0392b; color: #fff; }
+
+/* ── Responsive ───────────────────────────────────── */
+
+@media (max-width: 520px) {
+  .game-board { flex-direction: column; }
+  .peg, .guess-slot, .palette-peg { width: 24px; height: 24px; }
+}
