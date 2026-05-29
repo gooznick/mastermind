@@ -1,5 +1,6 @@
 import { score, allCodes, generateSecret, filterCandidates } from './game.js';
 import { pickGuess } from './solver.js';
+import { createCheatGame } from './cheat.js';
 
 /** @type {number} Number of peg positions */
 const LENGTH = 4;
@@ -35,6 +36,7 @@ const ALL = allCodes(LENGTH, ALPHABET);
  * @property {number[]}                   humanGuess         - Peg slots filled by the human so far (0–LENGTH).
  * @property {TurnRecord[]}              humanHistory        - History of human turns.
  * @property {boolean}                    humanDone          - True once human has found the secret.
+ * @property {ReturnType<createCheatGame>|null} cheatGame   - Active cheat game instance, or null in normal mode.
  */
 
 /** @type {GameState} */
@@ -48,6 +50,8 @@ const state = {
     humanGuess:         [],
     humanHistory:       [],
     humanDone:          false,
+
+    cheatGame:          null,
 };
 
 // ── Bootstrap ───────────────────────────────────────────────────────────────
@@ -284,7 +288,9 @@ function onSubmitTurn() {
     }
 
     if (humanActive) {
-        const s = score(state.computerSecret, state.humanGuess);
+        const s = state.cheatGame
+            ? state.cheatGame.respond(state.humanGuess)
+            : score(state.computerSecret, state.humanGuess);
         state.humanHistory.push({ guess: [...state.humanGuess], bulls: s.bulls, cows: s.cows });
         state.humanGuess = [];
         if (s.bulls === LENGTH) state.humanDone = true;
@@ -296,6 +302,22 @@ function onSubmitTurn() {
 /** Wires up all static event listeners. */
 function bindEvents() {
     document.getElementById('submit-turn').addEventListener('click', onSubmitTurn);
+
+    document.getElementById('cheat-btn').addEventListener('click', () => {
+        if (state.cheatGame || state.humanDone) return;
+
+        // Build the cheat game from codes still consistent with all prior human turns.
+        let remaining = [...ALL];
+        for (const { guess, bulls, cows } of state.humanHistory) {
+            remaining = filterCandidates(remaining, guess, { bulls, cows });
+        }
+        state.cheatGame = createCheatGame(remaining);
+
+        const btn = document.getElementById('cheat-btn');
+        btn.disabled = true;
+        btn.title    = '';
+        btn.textContent = '😈';
+    });
 
     document.querySelectorAll('.toggle-btn').forEach(btn => {
         btn.addEventListener('click', () => {

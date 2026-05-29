@@ -48,6 +48,8 @@ header {
 
 .col-header h2 { font-size: 0.95rem; font-weight: 600; }
 
+.col-header-actions { display: flex; gap: 6px; align-items: center; }
+
 .toggle-btn {
   background: transparent;
   border: 1px solid #aaa;
@@ -59,6 +61,19 @@ header {
   transition: color 0.15s, border-color 0.15s;
 }
 .toggle-btn:hover { color: #fff; border-color: #fff; }
+
+#cheat-btn {
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  padding: 0 2px;
+  line-height: 1;
+}
+#cheat-btn:hover:not(:disabled) { opacity: 1; }
+#cheat-btn:disabled { cursor: default; opacity: 1; }
 
 .col-body { padding: 0.75rem; flex: 1; overflow-y: auto; }
 .column.collapsed .col-body { display: none; }
