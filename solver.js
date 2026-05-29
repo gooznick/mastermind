@@ -26,42 +26,39 @@ function entropy(candidates, guess) {
 }
 
 /**
- * Picks the next guess that maximises expected information gain (entropy)
- * over the remaining candidate pool. Searches all possible codes as potential
- * guesses so that a non-candidate code can be chosen if it splits better.
- * When entropy is tied, a code that is still a valid candidate is preferred
- * (it may directly hit the secret).
+ * Picks the next guess by maximising expected information gain (entropy).
+ * All codes that share the exact maximum entropy are collected into a pool
+ * and one is chosen at random, so the solver varies its guesses across games.
+ * Within the pool, codes that are still valid candidates are preferred
+ * (they may directly hit the secret).
  *
  * @param {import('./game.js').Code[]} candidates   - Remaining possible secrets.
  * @param {import('./game.js').Code[]} allPossible  - Full set of codes to search
  *                                                    as potential guesses.
- * @returns {import('./game.js').Code} The guess with the highest entropy.
+ * @returns {import('./game.js').Code} A max-entropy guess chosen at random
+ *                                     among all tied codes.
  */
 export function pickGuess(candidates, allPossible) {
     if (candidates.length === 1) return candidates[0];
 
     const candidateSet = new Set(candidates.map(c => c.join(',')));
 
-    let best = null;
-    let bestEntropy = -Infinity;
-    let bestIsCandidate = false;
+    const scored = allPossible.map(guess => ({
+        guess,
+        h:           entropy(candidates, guess),
+        isCandidate: candidateSet.has(guess.join(',')),
+    }));
 
-    for (const guess of allPossible) {
-        const h = entropy(candidates, guess);
-        const isCandidate = candidateSet.has(guess.join(','));
+    const bestH = Math.max(...scored.map(s => s.h));
 
-        const better =
-            h > bestEntropy ||
-            (h === bestEntropy && isCandidate && !bestIsCandidate);
+    // All guesses that share the exact maximum entropy.
+    const pool = scored.filter(s => s.h === bestH);
 
-        if (better) {
-            best = guess;
-            bestEntropy = h;
-            bestIsCandidate = isCandidate;
-        }
-    }
+    // Prefer guesses that are still valid candidates (may win outright).
+    const candidatePool = pool.filter(s => s.isCandidate);
+    const finalPool = candidatePool.length > 0 ? candidatePool : pool;
 
-    return best;
+    return finalPool[Math.floor(Math.random() * finalPool.length)].guess;
 }
 
 /**
