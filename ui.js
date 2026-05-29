@@ -47,6 +47,8 @@ const state = {
     computerDone:       false,
 
     computerSecret:     generateSecret(LENGTH, ALPHABET),
+    selectedBulls:      0,                        // current feedback selection for computer's guess
+    selectedCows:       0,
     humanGuess:         Array(LENGTH).fill(null), // sparse: null = empty slot
     targetSlot:         0,                        // slot index that the next palette click fills
     humanHistory:       [],
@@ -167,8 +169,8 @@ function renderComputerColumn() {
     state.computerGuess.forEach(c => pegRow.appendChild(makePeg(c)));
 
     const scoreDiv = el('div', 'score-inputs');
-    scoreDiv.appendChild(makeScoreField('bulls', 'input-bulls', '♦ בול'));
-    scoreDiv.appendChild(makeScoreField('cows',  'input-cows',  '◇ פגיעה'));
+    scoreDiv.appendChild(makeScoreSelector('bulls', '♦ בול',   state.selectedBulls));
+    scoreDiv.appendChild(makeScoreSelector('cows',  '◇ פגיעה', state.selectedCows));
 
     inputEl.append(label, pegRow, scoreDiv);
 }
@@ -278,8 +280,8 @@ function onSubmitTurn() {
     // Validate all active sides before modifying any state.
     let bulls, cows;
     if (computerActive) {
-        bulls = inputInt('input-bulls');
-        cows  = inputInt('input-cows');
+        bulls = state.selectedBulls;
+        cows  = state.selectedCows;
         if (!validateScore(bulls, cows)) return;
 
         const remaining = filterCandidates(
@@ -299,6 +301,8 @@ function onSubmitTurn() {
     // All active sides valid — now update state.
     if (computerActive) {
         state.computerHistory.push({ guess: state.computerGuess, bulls, cows });
+        state.selectedBulls = 0;
+        state.selectedCows  = 0;
 
         if (bulls === LENGTH) {
             state.computerDone = true;
@@ -369,24 +373,36 @@ function el(tag, className, text) {
 }
 
 /**
- * Creates a labeled number input for bull/cow score entry.
- * @param {string} name  - Semantic name (unused beyond id).
- * @param {string} id    - Element id for the input.
- * @param {string} label - Display label text.
+ * Creates a stepper widget (▲ / value / ▼) for bulls or cows feedback.
+ * Up/down buttons increment or decrement the value within [0, LENGTH].
+ *
+ * @param {'bulls'|'cows'} type    - Which counter this stepper controls.
+ * @param {string}         label   - Display label shown above the stepper.
+ * @param {number}         current - Currently selected value.
  * @returns {HTMLElement}
  */
-function makeScoreField(_name, id, label) {
-    const field = el('div', 'score-field');
-    const lbl   = el('label', '', label);
-    const input = document.createElement('input');
-    input.type  = 'number';
-    input.id    = id;
-    input.min   = '0';
-    input.max   = String(LENGTH);
-    input.value = '0';
-    lbl.appendChild(input);
-    field.appendChild(lbl);
-    return field;
+function makeScoreSelector(type, label, current) {
+    const wrap = el('div', 'score-stepper');
+    wrap.appendChild(el('span', 'score-label', label));
+
+    const up = el('button', 'stepper-btn stepper-up', '▲');
+    const display = el('span', 'stepper-value', String(current));
+    const down = el('button', 'stepper-btn stepper-down', '▼');
+
+    up.addEventListener('click', () => {
+        if (type === 'bulls') state.selectedBulls = Math.min(LENGTH, state.selectedBulls + 1);
+        else                  state.selectedCows  = Math.min(LENGTH, state.selectedCows  + 1);
+        renderComputerColumn();
+    });
+
+    down.addEventListener('click', () => {
+        if (type === 'bulls') state.selectedBulls = Math.max(0, state.selectedBulls - 1);
+        else                  state.selectedCows  = Math.max(0, state.selectedCows  - 1);
+        renderComputerColumn();
+    });
+
+    wrap.append(up, display, down);
+    return wrap;
 }
 
 /**
@@ -401,29 +417,19 @@ function makeBanner(text, type) {
 }
 
 /**
- * Reads an integer from a number input field.
- * @param {string} id - Element id.
- * @returns {number}
- */
-function inputInt(id) {
-    return parseInt(document.getElementById(id).value, 10);
-}
-
-/**
  * Validates that a bulls+cows score is plausible for the current code length.
  * @param {number} bulls
  * @param {number} cows
  * @returns {boolean}
  */
+/**
+ * Validates that a bulls+cows score is plausible for the current code length.
+ * Values always come from state (integer, 0–LENGTH) so only the sum is checked.
+ * @param {number} bulls
+ * @param {number} cows
+ * @returns {boolean}
+ */
 function validateScore(bulls, cows) {
-    if (!Number.isInteger(bulls) || !Number.isInteger(cows)) {
-        alert('בול ופגיעה חייבים להיות מספרים שלמים.');
-        return false;
-    }
-    if (bulls < 0 || cows < 0) {
-        alert('בול ופגיעה לא יכולים להיות שליליים.');
-        return false;
-    }
     if (bulls + cows > LENGTH) {
         alert(`סך בול + פגיעה לא יכול לעלות על ${LENGTH}.`);
         return false;

@@ -154,18 +154,45 @@ header {
   flex-wrap: wrap;
 }
 
-.score-field { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; }
+.score-inputs { gap: 1.5rem; }
 
-.score-field input[type=number] {
-  width: 50px;
-  padding: 4px 6px;
-  background: #1a1a2e;
-  color: #eee;
-  border: 1px solid #446;
-  border-radius: 4px;
-  font-size: 0.9rem;
+.score-stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.score-label {
+  font-size: 0.78rem;
+  color: #9aa;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.stepper-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 1.5ch;
   text-align: center;
 }
+
+.stepper-btn {
+  background: #2a2a4a;
+  border: 2px solid #446;
+  color: #eee;
+  border-radius: 6px;
+  width: 44px;
+  height: 36px;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.1s, border-color 0.1s;
+}
+.stepper-btn:hover  { background: #3a3a6a; border-color: #aaa; }
+.stepper-btn:active { background: #e94560; border-color: #e94560; }
 
 /* Color palette */
 .palette {
@@ -185,6 +212,7 @@ header {
   flex-shrink: 0;
 }
 
+.palette-peg { touch-action: manipulation; }
 .palette-peg:hover         { border-color: white; transform: scale(1.1); }
 .palette-peg.selected      { border-color: white; }
 .palette-peg.used          { opacity: 0.35; cursor: not-allowed; }
@@ -200,6 +228,7 @@ header {
   border: 2px dashed #446;
   cursor: pointer;
   transition: opacity 0.1s;
+  touch-action: manipulation;
 }
 
 .guess-slot.filled { border-style: solid; border-color: rgba(255,255,255,0.2); }
@@ -243,7 +272,40 @@ header {
 
 /* ── Responsive ───────────────────────────────────── */
 
-@media (max-width: 520px) {
-  .game-board { flex-direction: column; }
-  .peg, .guess-slot, .palette-peg { width: 24px; height: 24px; }
+@media (max-width: 640px) {
+  header { font-size: 1.1rem; padding: 0.65rem; letter-spacing: 1px; }
+
+  .game-board { flex-direction: column; gap: 0.65rem; padding: 0.65rem; }
+
+  .col-header { padding: 0.5rem 0.75rem; }
+  .col-header h2 { font-size: 0.82rem; }
+
+  .toggle-btn { padding: 4px 10px; font-size: 0.75rem; min-height: 32px; }
+
+  .col-body { padding: 0.5rem; }
+
+  /* Larger pegs for touch */
+  .peg { width: 36px; height: 36px; }
+
+  /* History rows: tighter but still readable */
+  .history-row { gap: 0.35rem; padding: 0.35rem 0.4rem; }
+  .turn-num { width: 1.1rem; }
+
+  /* Feedback dots scale up slightly */
+  .fb-dot { width: 11px; height: 11px; }
+
+  /* Score steppers: larger tap targets on mobile */
+  .stepper-btn { width: 52px; height: 44px; font-size: 1.1rem; }
+  .stepper-value { font-size: 2rem; }
+
+  /* Palette and guess slots: full touch-target size */
+  .palette { gap: 8px; justify-content: space-between; }
+  .palette-peg { width: 44px; height: 44px; border-width: 3px; flex: 1; max-width: 52px; }
+
+  .guess-slots { gap: 8px; justify-content: space-between; }
+  .guess-slot  { width: 44px; height: 44px; flex: 1; max-width: 52px; }
+
+  /* Submit button: full width on mobile */
+  .submit-row { padding: 0.65rem; }
+  #submit-turn { width: 100%; padding: 14px; font-size: 1.1rem; border-radius: 10px; }
 }
