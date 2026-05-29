@@ -47,7 +47,8 @@ const state = {
     computerDone:       false,
 
     computerSecret:     generateSecret(LENGTH, ALPHABET),
-    humanGuess:         [],
+    humanGuess:         Array(LENGTH).fill(null), // sparse: null = empty slot
+    targetSlot:         0,                        // slot index that the next palette click fills
     humanHistory:       [],
     humanDone:          false,
 
@@ -200,7 +201,7 @@ function renderHumanColumn() {
         peg.style.background = COLORS[i];
         peg.title = COLOR_NAMES[i];
         peg.dataset.color = i;
-        if (state.humanGuess.includes(i)) peg.classList.add('used');
+        if (state.humanGuess.includes(i)) peg.classList.add('used'); // null entries never match a color index
         peg.addEventListener('click', () => onPaletteClick(i));
         palette.appendChild(peg);
     });
@@ -210,10 +211,11 @@ function renderHumanColumn() {
     for (let i = 0; i < LENGTH; i++) {
         const slot = document.createElement('div');
         slot.className = 'guess-slot';
-        if (state.humanGuess[i] !== undefined) {
+        if (state.humanGuess[i] !== null) {
             slot.style.background = COLORS[state.humanGuess[i]];
             slot.classList.add('filled');
         }
+        if (i === state.targetSlot) slot.classList.add('targeted');
         slot.addEventListener('click', () => onSlotClick(i));
         slots.appendChild(slot);
     }
@@ -224,27 +226,48 @@ function renderHumanColumn() {
 // ── Event handlers ───────────────────────────────────────────────────────────
 
 /**
- * Appends a color to the human's current guess when the palette peg is clicked.
- * Ignores clicks if the color is already selected or all slots are full.
+ * Fills the targeted slot with the chosen color, then advances the target to
+ * the next empty slot. Ignores clicks if the color is already used.
  * @param {number} colorIndex
  */
 function onPaletteClick(colorIndex) {
     if (state.humanDone) return;
     if (state.humanGuess.includes(colorIndex)) return;
-    if (state.humanGuess.length >= LENGTH) return;
-    state.humanGuess.push(colorIndex);
+    if (state.targetSlot === null) return;
+
+    state.humanGuess[state.targetSlot] = colorIndex;
+
+    // Advance target to the next empty slot (wrap around if needed).
+    const next = nextEmptySlot(state.targetSlot + 1) ?? nextEmptySlot(0);
+    state.targetSlot = next;
+
     renderHumanColumn();
 }
 
 /**
- * Removes the peg at `slotIndex` (and all pegs after it) from the current guess.
+ * Clicking a filled slot clears it and retargets it.
+ * Clicking an empty slot moves the target cursor to that slot.
  * @param {number} slotIndex
  */
 function onSlotClick(slotIndex) {
     if (state.humanDone) return;
-    if (slotIndex >= state.humanGuess.length) return;
-    state.humanGuess.splice(slotIndex, 1);
+    if (state.humanGuess[slotIndex] !== null) {
+        state.humanGuess[slotIndex] = null;
+    }
+    state.targetSlot = slotIndex;
     renderHumanColumn();
+}
+
+/**
+ * Returns the first empty slot index at or after `from`, or null if none.
+ * @param {number} from
+ * @returns {number|null}
+ */
+function nextEmptySlot(from) {
+    for (let i = from; i < LENGTH; i++) {
+        if (state.humanGuess[i] === null) return i;
+    }
+    return null;
 }
 
 /** Processes one full turn: validates inputs, updates state, re-renders. */
@@ -268,7 +291,7 @@ function onSubmitTurn() {
         }
     }
 
-    if (humanActive && state.humanGuess.length !== LENGTH) {
+    if (humanActive && state.humanGuess.includes(null)) {
         alert(`יש לבחור בדיוק ${LENGTH} צבעים לפני השליחה.`);
         return;
     }
@@ -292,7 +315,8 @@ function onSubmitTurn() {
             ? state.cheatGame.respond(state.humanGuess)
             : score(state.computerSecret, state.humanGuess);
         state.humanHistory.push({ guess: [...state.humanGuess], bulls: s.bulls, cows: s.cows });
-        state.humanGuess = [];
+        state.humanGuess  = Array(LENGTH).fill(null);
+        state.targetSlot  = 0;
         if (s.bulls === LENGTH) state.humanDone = true;
     }
 

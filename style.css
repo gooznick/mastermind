@@ -204,6 +204,7 @@ header {
 
 .guess-slot.filled { border-style: solid; border-color: rgba(255,255,255,0.2); }
 .guess-slot.filled:hover { opacity: 0.75; }
+.guess-slot.targeted { border-color: #fff; border-style: solid; }
 
 /* ── Submit row ───────────────────────────────────── */
 
