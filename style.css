@@ -143,6 +143,8 @@ header {
 
 .col-header h2 { font-size: 0.95rem; font-weight: 600; }
 
+.label-short { display: none; }
+
 .col-header-actions { display: flex; gap: 6px; align-items: center; }
 
 .toggle-btn {
@@ -383,39 +385,44 @@ header {
 /* ── Responsive ───────────────────────────────────── */
 
 @media (max-width: 640px) {
-  header { font-size: 1.1rem; padding: 0.65rem; letter-spacing: 1px; }
+  header { font-size: 1rem; padding: 0.45rem 0.75rem; letter-spacing: 1px; }
 
-  .game-board { flex-direction: column; gap: 0.65rem; padding: 0.65rem; }
+  /* Short column labels on mobile */
+  .label-full  { display: none; }
+  .label-short { display: inline; }
 
-  .col-header { padding: 0.5rem 0.75rem; }
-  .col-header h2 { font-size: 0.82rem; }
+  .game-board { flex-direction: column; gap: 0.4rem; padding: 0.4rem; }
 
-  .toggle-btn { padding: 4px 10px; font-size: 0.75rem; min-height: 32px; }
+  .col-header { padding: 0.3rem 0.6rem; }
+  .col-header h2 { font-size: 0.8rem; }
 
-  .col-body { padding: 0.5rem; }
+  .toggle-btn { padding: 2px 8px; font-size: 0.72rem; min-height: 26px; }
 
-  /* Larger pegs for touch */
-  .peg { width: 36px; height: 36px; }
+  .col-body { padding: 0.4rem; }
 
-  /* History rows: tighter but still readable */
-  .history-row { gap: 0.35rem; padding: 0.35rem 0.4rem; }
-  .turn-num { width: 1.1rem; }
+  .peg { width: 28px; height: 28px; }
 
-  /* Feedback dots scale up slightly */
-  .fb-dot { width: 11px; height: 11px; }
+  .history-row { gap: 0.3rem; padding: 0.25rem 0.35rem; }
+  .turn-num { width: 1rem; }
 
-  /* Score steppers: larger tap targets on mobile */
-  .stepper-btn { width: 52px; height: 44px; font-size: 1.1rem; }
-  .stepper-value { font-size: 2rem; }
+  .fb-dot { width: 9px; height: 9px; }
 
-  /* Palette and guess slots: full touch-target size */
-  .palette { gap: 8px; justify-content: space-between; }
-  .palette-peg { width: 44px; height: 44px; border-width: 3px; flex: 1; max-width: 52px; }
+  /* Horizontal stepper: label [▲] value [▼] — avoids tall vertical stack */
+  .score-inputs  { gap: 1.25rem; }
+  .score-stepper { flex-direction: row; align-items: center; gap: 4px; }
+  .score-label   { margin-bottom: 0; font-size: 0.72rem; }
+  .stepper-btn   { width: 38px; height: 38px; font-size: 0.95rem; }
+  .stepper-value { font-size: 1.3rem; min-width: 1.5ch; }
 
-  .guess-slots { gap: 8px; justify-content: space-between; }
-  .guess-slot  { width: 44px; height: 44px; flex: 1; max-width: 52px; }
+  /* Palette and guess slots: touch-friendly */
+  .palette { gap: 6px; justify-content: space-between; }
+  .palette-peg { width: 40px; height: 40px; border-width: 3px; flex: 1; max-width: 48px; }
 
-  /* Submit row: stack buttons on mobile */
-  .submit-row { padding: 0.65rem; flex-direction: column; align-items: stretch; }
-  #submit-turn, #new-game { width: 100%; padding: 14px; font-size: 1.1rem; border-radius: 10px; }
+  .guess-slots { gap: 6px; justify-content: space-between; }
+  .guess-slot  { width: 40px; height: 40px; flex: 1; max-width: 48px; }
+
+  /* Submit row: side-by-side, compact */
+  .submit-row { padding: 0.45rem 0.6rem; gap: 0.5rem; }
+  #submit-turn { padding: 9px 20px; font-size: 0.95rem; }
+  #new-game    { padding: 9px 16px; font-size: 0.95rem; }
 }
