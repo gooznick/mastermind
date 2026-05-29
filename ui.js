@@ -327,9 +327,35 @@ function onSubmitTurn() {
     render();
 }
 
+/** Resets all game state and re-renders for a fresh game. */
+function newGame() {
+    state.computerCandidates = [...ALL];
+    state.computerGuess      = null;
+    state.computerHistory    = [];
+    state.computerDone       = false;
+
+    state.computerSecret  = generateSecret(LENGTH, ALPHABET);
+    state.selectedBulls   = 0;
+    state.selectedCows    = 0;
+    state.humanGuess      = Array(LENGTH).fill(null);
+    state.targetSlot      = 0;
+    state.humanHistory    = [];
+    state.humanDone       = false;
+    state.cheatGame       = null;
+
+    // Reset easter egg button appearance.
+    const egg = document.getElementById('cheat-btn');
+    egg.classList.remove('activated');
+    egg.title = 'מצב מיוחד';
+
+    state.computerGuess = pickGuess(state.computerCandidates, ALL);
+    render();
+}
+
 /** Wires up all static event listeners. */
 function bindEvents() {
     document.getElementById('submit-turn').addEventListener('click', onSubmitTurn);
+    document.getElementById('new-game').addEventListener('click', newGame);
 
     document.getElementById('cheat-btn').addEventListener('click', () => {
         const btn = document.getElementById('cheat-btn');
